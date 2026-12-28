@@ -4,6 +4,8 @@
 
 A reproducible research-engineering demonstration of clinical risk modeling with probability calibration, decision-curve analysis, subgroup auditing, Monte Carlo dropout, and split-conformal referral. The example uses the public Wisconsin Diagnostic Breast Cancer dataset bundled with scikit-learn.
 
+**[Live demo](https://abdullahsattorovv.github.io/MedicalAI/)**: browse held-out cases and see when the model refers one.
+
 > **Scope:** This project is for research and engineering demonstration. It is not a medical device and must not be used to make clinical decisions. The benchmark is small, retrospective, and has no external validation.
 
 ## Experimental design
