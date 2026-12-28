@@ -24,11 +24,13 @@ class ConformalSummary:
 class SplitConformalTriage:
     """Distribution-free split-conformal classifier producing {benign}, {malignant}, or refer."""
 
-    def __init__(self, alpha: float = 0.08) -> None:
+    def __init__(self, alpha: float = 0.08, class_conditional: bool = False) -> None:
         if not 0.0 < alpha < 1.0:
             raise ValueError("alpha must be strictly between 0 and 1")
         self.alpha = alpha
+        self.class_conditional = class_conditional
         self.q_hat_: float | None = None
+        self.q_by_class_: tuple[float, float] | None = None
 
     def fit(self, cal_probs: np.ndarray, cal_y: np.ndarray) -> SplitConformalTriage:
         """Calibrate nonconformity quantile ``q_hat`` on held-out calibration predictions."""
@@ -39,10 +41,18 @@ class SplitConformalTriage:
 
         # True-class probability: p(y=1) if y==1 else 1 - p(y=1)
         p_true = np.where(y == 1, probs, 1.0 - probs)
-        scores = np.sort(1.0 - p_true)
-        rank = int(np.ceil((n + 1) * (1.0 - self.alpha)))
-        self.q_hat_ = 1.0 if rank > n else float(scores[rank - 1])
+        scores = 1.0 - p_true
+        self.q_hat_ = self._quantile(scores)
+        if self.class_conditional:
+            self.q_by_class_ = (self._quantile(scores[y == 0]), self._quantile(scores[y == 1]))
+        else:
+            self.q_by_class_ = (self.q_hat_, self.q_hat_)
         return self
+
+    def _quantile(self, scores: np.ndarray) -> float:
+        n = len(scores)
+        rank = int(np.ceil((n + 1) * (1.0 - self.alpha)))
+        return 1.0 if rank > n else float(np.sort(scores)[rank - 1])
 
     def predict_sets(self, probs: np.ndarray) -> list[set[int]]:
         """Return conformal prediction set per sample."""
@@ -53,12 +63,13 @@ class SplitConformalTriage:
             raise ValueError("Probabilities must be a one-dimensional array")
         if not np.all(np.isfinite(p1)) or np.any((p1 < 0.0) | (p1 > 1.0)):
             raise ValueError("Probabilities must be finite values between 0 and 1")
+        q0, q1 = self.q_by_class_
         sets: list[set[int]] = []
         for p in p1:
             s: set[int] = set()
-            if (1.0 - (1.0 - p)) <= self.q_hat_:  # score for class 0 is p
+            if p <= q0:  # score for class 0 is p
                 s.add(0)
-            if (1.0 - p) <= self.q_hat_:  # score for class 1 is 1 - p
+            if 1.0 - p <= q1:  # score for class 1 is 1 - p
                 s.add(1)
             sets.append(s)
         return sets

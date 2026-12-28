@@ -9,17 +9,37 @@ from sklearn.base import BaseEstimator, ClassifierMixin
 from torch.utils.data import DataLoader, TensorDataset
 
 
+class _MCDropout(nn.Module):
+    """Dropout that can sample reproducible masks, shared across a batch, at inference.
+
+    Sharing the mask makes each row's prediction independent of its batch position and size.
+    """
+
+    def __init__(self, p: float) -> None:
+        super().__init__()
+        self.p = p
+        self.generator: torch.Generator | None = None
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        if self.training:
+            return nn.functional.dropout(x, self.p, training=True)
+        if self.generator is None:
+            return x
+        keep = torch.rand((1, x.shape[-1]), generator=self.generator) >= self.p
+        return x * keep / (1.0 - self.p)
+
+
 class _ResidualBlock(nn.Module):
     def __init__(self, dim: int, dropout: float) -> None:
         super().__init__()
         self.block = nn.Sequential(
             nn.LayerNorm(dim),
             nn.SiLU(),
-            nn.Dropout(dropout),
+            _MCDropout(dropout),
             nn.Linear(dim, dim),
             nn.LayerNorm(dim),
             nn.SiLU(),
-            nn.Dropout(dropout),
+            _MCDropout(dropout),
             nn.Linear(dim, dim),
         )
 
@@ -37,7 +57,7 @@ class TabularResidualMLP(nn.Module):
         self.head = nn.Sequential(
             nn.LayerNorm(hidden_dim),
             nn.SiLU(),
-            nn.Dropout(dropout),
+            _MCDropout(dropout),
             nn.Linear(hidden_dim, 1),
         )
 
@@ -56,7 +76,7 @@ class MCDropoutClinicalClassifier(BaseEstimator, ClassifierMixin):
         weight_decay: float = 1e-3,
         epochs: int = 45,
         batch_size: int = 32,
-        mc_samples: int = 25,
+        mc_samples: int = 100,
         random_state: int = 42,
     ) -> None:
         self.hidden_dim = hidden_dim
@@ -108,12 +128,18 @@ class MCDropoutClinicalClassifier(BaseEstimator, ClassifierMixin):
     def predict_mc(self, X: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
         """Return (mean_positive_prob, epistemic_std) using MC Dropout forward passes."""
         x_tensor = torch.from_numpy(np.asarray(X, dtype=np.float32))
-        self.model_.train()  # keep dropout active for stochastic passes
+        self.model_.eval()
+        generator = torch.Generator().manual_seed(self.random_state)
+        dropouts = [m for m in self.model_.modules() if isinstance(m, _MCDropout)]
+        for module in dropouts:
+            module.generator = generator
         probs: list[np.ndarray] = []
         with torch.no_grad():
             for _ in range(self.mc_samples):
                 logits = self.model_(x_tensor)
                 probs.append(torch.sigmoid(logits).numpy())
+        for module in dropouts:
+            module.generator = None  # also keeps the fitted model picklable
         stacked = np.stack(probs, axis=0)
         return stacked.mean(axis=0), stacked.std(axis=0)
 

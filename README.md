@@ -1,6 +1,6 @@
 # MedicalAI: Calibrated Risk Modeling and Conformal Triage
 
-[![CI](https://github.com/Abdullah6446469/MedicalAI/actions/workflows/ci.yml/badge.svg)](https://github.com/Abdullah6446469/MedicalAI/actions/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
+[![CI](https://github.com/AbdullahSattorovv/MedicalAI/actions/workflows/ci.yml/badge.svg)](https://github.com/AbdullahSattorovv/MedicalAI/actions/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 
 A reproducible research-engineering demonstration of clinical risk modeling with probability calibration, decision-curve analysis, subgroup auditing, Monte Carlo dropout, and split-conformal referral. The example uses the public Wisconsin Diagnostic Breast Cancer dataset bundled with scikit-learn.
 
@@ -18,17 +18,34 @@ The candidate test metrics are included as descriptive comparisons. Treat the se
 
 ## Methods
 
+- **Reproducible inference:** MC-dropout masks are seeded and shared across a batch, so a patient gets the same probability on every call, whatever else is in the request.
 - **Leakage-aware pipelines:** Median imputation and standardization are inside scikit-learn pipelines. Sigmoid and isotonic calibration use cross-validation inside the corresponding candidate pipeline.
 - **Candidate models:** Logistic regression, calibrated logistic regression, random forest with isotonic calibration, histogram gradient boosting with sigmoid calibration, and a PyTorch residual MLP with Monte Carlo dropout.
 - **Evaluation:** AUROC, AUPRC, Brier score, log loss, expected calibration error, specificity at a target sensitivity, stratified bootstrap intervals, and decision-curve net benefit.
 - **Operating threshold:** The 95%-sensitivity threshold is chosen from the selection split's out-of-fold predictions, then applied unchanged to the test set.
 - **Subgroup audit:** Metrics are reported across tertiles of the first feature (`mean radius` in this dataset). Small subgroup counts are shown in the JSON report and should guide caution, not claims of stable subgroup effects.
-- **Selective prediction:** Split conformal prediction returns a singleton label or `refer_clinician`. The finite-sample quantile uses the prescribed order statistic; the held-out coverage is empirical for this one split.
+- **Selective prediction:** Split conformal prediction with one threshold per class returns a single label or `refer_clinician`. The finite-sample quantile uses the prescribed order statistic.
 - **Inference service:** FastAPI validates 30 finite feature values and returns the positive-class probability, conformal set, triage label, and largest standardized feature deviations.
 
-## Example run
+## Results over 30 stratified splits
 
-With `seed=42`, the split contains 341 selection, 114 calibration, and 114 test samples. The selected candidate is the MC-dropout residual MLP (lowest selection-split out-of-fold Brier score). On the untouched test split it has AUROC `0.9778` (bootstrap 95% interval `0.9305–1.0000`), AUPRC `0.9844`, Brier score `0.0197`, and ECE `0.0228`. Conformal triage has empirical coverage `0.9211` and refers `8/114` cases (`7.02%`). These are one small benchmark split, not evidence of clinical performance.
+| Model | Brier (lower is better) | AUROC | Selected |
+|---|---|---|---|
+| Logistic regression | 0.0199 ± 0.0082 | 0.9961 ± 0.0042 | 26/30 |
+| Logistic regression + Platt | 0.0256 ± 0.0072 | 0.9966 ± 0.0040 | 0/30 |
+| Random forest + isotonic | 0.0317 ± 0.0097 | 0.9894 ± 0.0103 | 0/30 |
+| Gradient boosting + Platt | 0.0300 ± 0.0078 | 0.9933 ± 0.0056 | 0/30 |
+| MC-dropout residual MLP | 0.0232 ± 0.0140 | 0.9944 ± 0.0058 | 4/30 |
+
+**The neural network does not earn its complexity here.** Logistic regression has the lower mean Brier score and is selected on 26 of 30 splits. The MLP beats it on test Brier score on 13 of 30. The splits overlap, so the ± values describe spread and are not independent-sample confidence intervals.
+
+**Marginal conformal coverage hides a class gap.** At a 92% target, logistic regression with one shared threshold covers malignant cases 89.4% of the time and benign cases 93.7%. With a threshold per class it covers 93.0% and 93.2%. The service uses per-class thresholds.
+
+Reproduce with `python -m clinical_ai.repeated --seeds 30` (several minutes on one CPU core).
+
+## Single-split run (`seed=42`)
+
+The split has 341 selection, 114 calibration and 114 test samples. It selects the **MC-dropout residual MLP**, which the table above shows is not the typical outcome. Test AUROC is `0.9812` (bootstrap 95% interval `0.9395` to `1.0000`), Brier score `0.0192` and ECE `0.0222`. Conformal coverage is `0.9123` with `9/114` cases referred. This is why one split is not enough.
 
 ## Reproduce the benchmark
 
@@ -62,5 +79,5 @@ docker build -t medical-ai-triage .
 
 - The demonstration uses one small public cohort (`n=569`) and one fixed split. High in-distribution scores do not establish transportability or prospective performance.
 - The held-out test set has 114 samples; subgroup estimates and bootstrap intervals are correspondingly uncertain.
-- Conformal coverage is a marginal guarantee under exchangeability, not a guarantee for each subgroup or future deployment population.
+- Conformal coverage holds per class on average under exchangeability, not for each subgroup or future deployment population.
 - The API returns model outputs for engineering demonstration only. It does not provide clinical interpretation, validated decision thresholds, monitoring, authentication, or a production deployment policy.

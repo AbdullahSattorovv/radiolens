@@ -236,25 +236,25 @@
       "model_name": "PyTorch_MCDropout_ResMLP",
       "calibration": "mc_dropout",
       "selection_metrics": {
-        "auroc": 0.9839,
+        "auroc": 0.9877,
         "auroc_95ci": [
-          0.9654,
-          0.9994
+          0.9736,
+          0.9995
         ],
-        "auprc": 0.9874,
+        "auprc": 0.9892,
         "auprc_95ci": [
-          0.9739,
+          0.9771,
           0.9991
         ],
-        "brier_score": 0.0173,
+        "brier_score": 0.0171,
         "brier_95ci": [
-          0.0071,
-          0.0289
+          0.0072,
+          0.0282
         ],
-        "ece_10bins": 0.022,
-        "log_loss": 0.0854,
+        "ece_10bins": 0.0173,
+        "log_loss": 0.0804,
         "operating_point_95sens": {
-          "threshold": 0.9098,
+          "threshold": 0.9168,
           "sensitivity": 0.9528,
           "specificity": 1.0,
           "ppv": 1.0,
@@ -262,25 +262,25 @@
         }
       },
       "test_metrics": {
-        "auroc": 0.9778,
+        "auroc": 0.9812,
         "auroc_95ci": [
-          0.9305,
+          0.9395,
           1.0
         ],
-        "auprc": 0.9844,
+        "auprc": 0.9854,
         "auprc_95ci": [
-          0.9538,
+          0.9555,
           1.0
         ],
-        "brier_score": 0.0197,
+        "brier_score": 0.0192,
         "brier_95ci": [
-          0.0006,
-          0.0439
+          0.0008,
+          0.0427
         ],
-        "ece_10bins": 0.0228,
-        "log_loss": 0.0978,
+        "ece_10bins": 0.0222,
+        "log_loss": 0.0885,
         "operating_point_at_fixed_threshold": {
-          "threshold": 0.9098,
+          "threshold": 0.9168,
           "sensitivity": 0.9524,
           "specificity": 1.0,
           "ppv": 1.0,
@@ -293,13 +293,13 @@
   "best_model_decision_curve": [
     {
       "threshold": 0.05,
-      "model_net_benefit": 0.3587,
+      "model_net_benefit": 0.3583,
       "treat_all_net_benefit": 0.3352,
       "treat_none_net_benefit": 0.0
     },
     {
       "threshold": 0.1,
-      "model_net_benefit": 0.3489,
+      "model_net_benefit": 0.3577,
       "treat_all_net_benefit": 0.2982,
       "treat_none_net_benefit": 0.0
     },
@@ -334,17 +334,17 @@
       "n_samples": 38,
       "positive_rate": 0.0263,
       "auroc": 1.0,
-      "brier": 0.0016,
-      "ece": 0.0091,
+      "brier": 0.0022,
+      "ece": 0.0127,
       "sensitivity_at_05": 1.0
     },
     {
       "stratum": "mean radius:mid",
       "n_samples": 38,
       "positive_rate": 0.2895,
-      "auroc": 0.9158,
-      "brier": 0.034,
-      "ece": 0.0397,
+      "auroc": 0.9327,
+      "brier": 0.0353,
+      "ece": 0.0411,
       "sensitivity_at_05": 0.9091
     },
     {
@@ -352,20 +352,20 @@
       "n_samples": 38,
       "positive_rate": 0.7895,
       "auroc": 1.0,
-      "brier": 0.0235,
-      "ece": 0.0249,
+      "brier": 0.0201,
+      "ece": 0.0236,
       "sensitivity_at_05": 0.9667
     }
   ],
   "conformal_triage": {
     "alpha": 0.08,
     "target_coverage": 0.92,
-    "quantile_threshold": 0.0109,
-    "empirical_coverage": 0.9211,
-    "abstention_rate": 0.0702,
-    "confident_accuracy": 0.9906,
+    "quantile_threshold": 0.0113,
+    "empirical_coverage": 0.9123,
+    "abstention_rate": 0.0789,
+    "confident_accuracy": 0.9905,
     "n_test": 114,
-    "n_abstained": 8
+    "n_abstained": 9
   },
-  "created_at_utc": "2026-12-17T12:43:16.196049+00:00"
+  "created_at_utc": "2026-12-28T07:07:53.261285+00:00"
 }

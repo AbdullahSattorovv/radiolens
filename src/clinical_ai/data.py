@@ -50,6 +50,8 @@ def load_csv_cohort(
     if target_column not in df.columns:
         raise ValueError(f"Target column {target_column!r} not found in {path}")
     y_raw = df[target_column]
+    if y_raw.isna().any():
+        raise ValueError("Target column has missing values; they would be read as negatives")
     y = (y_raw == positive_value).astype(np.int64).to_numpy()
     feature_df = df.drop(columns=[target_column]).select_dtypes(include=[np.number])
     if feature_df.empty:

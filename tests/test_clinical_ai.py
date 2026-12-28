@@ -7,6 +7,7 @@ from pathlib import Path
 
 import httpx
 import numpy as np
+from sklearn.preprocessing import StandardScaler
 
 from clinical_ai.conformal import SplitConformalTriage
 from clinical_ai.data import load_breast_cancer_cohort
@@ -18,6 +19,7 @@ from clinical_ai.metrics import (
     operating_point_at_sensitivity,
 )
 from clinical_ai.serve import create_app
+from clinical_ai.torch_model import MCDropoutClinicalClassifier
 
 
 def test_calibration_and_decision_curve_properties() -> None:
@@ -151,3 +153,21 @@ def test_api_reports_unavailable_without_model_bundle(tmp_path: Path) -> None:
                 assert prediction.status_code == 503
 
     asyncio.run(_call())
+
+
+def test_mc_dropout_predictions_are_reproducible_and_batch_independent() -> None:
+    cohort = load_breast_cancer_cohort()
+    x = StandardScaler().fit_transform(cohort.features)
+    model = MCDropoutClinicalClassifier(epochs=2).fit(x[:200], cohort.target[:200])
+
+    batch = model.predict_proba(x[200:210])
+    np.testing.assert_array_equal(batch, model.predict_proba(x[200:210]))
+    np.testing.assert_allclose(model.predict_proba(x[205:206]), batch[5:6], atol=1e-5)
+    assert model.predict_mc(x[200:210])[1].max() > 0  # dropout is still stochastic across passes
+
+
+def test_class_conditional_conformal_uses_a_threshold_per_class() -> None:
+    probs = np.array([0.01] * 50 + [0.4] * 10)
+    labels = np.array([0] * 50 + [1] * 10)
+    triage = SplitConformalTriage(alpha=0.1, class_conditional=True).fit(probs, labels)
+    assert triage.q_by_class_[1] > triage.q_by_class_[0]

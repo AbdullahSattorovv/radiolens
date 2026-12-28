@@ -103,7 +103,7 @@ def build_candidate_pipelines(seed: int = 42) -> list[tuple[str, str, Pipeline]]
         [
             ("imputer", SimpleImputer(strategy="median")),
             ("scaler", StandardScaler()),
-            ("clf", MCDropoutClinicalClassifier(epochs=40, mc_samples=20, random_state=seed)),
+            ("clf", MCDropoutClinicalClassifier(epochs=40, mc_samples=100, random_state=seed)),
         ]
     )
 
@@ -227,7 +227,7 @@ def run_benchmark(
     cal_probs = fitted_pipe.predict_proba(x_cal)[:, 1]
     test_probs = fitted_pipe.predict_proba(x_test)[:, 1]
 
-    triage = SplitConformalTriage(alpha=conformal_alpha).fit(cal_probs, y_cal)
+    triage = SplitConformalTriage(conformal_alpha, class_conditional=True).fit(cal_probs, y_cal)
     conformal_summary = asdict(triage.evaluate(test_probs, y_test))
 
     return BenchmarkReport(
@@ -269,15 +269,15 @@ def train_and_save(
     )
     winner_pipe.fit(x_select, y_select)
     cal_probs = winner_pipe.predict_proba(x_cal)[:, 1]
-    conformal = SplitConformalTriage(alpha=conformal_alpha).fit(cal_probs, y_cal)
+    conformal = SplitConformalTriage(conformal_alpha, class_conditional=True).fit(cal_probs, y_cal)
 
     bundle = {
         "model_name": report.best_model_name,
         "feature_names": cohort.feature_names,
-        "feature_means": cohort.features.mean(axis=0).to_numpy(dtype=float),
+        "feature_means": x_select.mean(axis=0).to_numpy(dtype=float),
         "feature_stds": np.where(
-            cohort.features.std(axis=0).to_numpy(dtype=float) > 1e-6,
-            cohort.features.std(axis=0).to_numpy(dtype=float),
+            x_select.std(axis=0).to_numpy(dtype=float) > 1e-6,
+            x_select.std(axis=0).to_numpy(dtype=float),
             1.0,
         ),
         "pipeline": winner_pipe,

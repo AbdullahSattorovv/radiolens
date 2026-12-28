@@ -1,0 +1,186 @@
+{
+  "seeds": 30,
+  "alpha": 0.08,
+  "models": {
+    "LogisticRegression": {
+      "brier": {
+        "mean": 0.0199,
+        "std": 0.0082
+      },
+      "auroc": {
+        "mean": 0.9961,
+        "std": 0.0042
+      },
+      "marginal_benign_coverage": {
+        "mean": 0.937,
+        "std": 0.0383
+      },
+      "marginal_malignant_coverage": {
+        "mean": 0.8943,
+        "std": 0.0643
+      },
+      "marginal_referral": {
+        "mean": 0.0713,
+        "std": 0.0417
+      },
+      "classwise_benign_coverage": {
+        "mean": 0.9318,
+        "std": 0.0462
+      },
+      "classwise_malignant_coverage": {
+        "mean": 0.9295,
+        "std": 0.0695
+      },
+      "classwise_referral": {
+        "mean": 0.0558,
+        "std": 0.0439
+      },
+      "splits_with_lower_brier_than_logistic": 0,
+      "times_selected": 26
+    },
+    "LogisticRegression+Platt": {
+      "brier": {
+        "mean": 0.0256,
+        "std": 0.0072
+      },
+      "auroc": {
+        "mean": 0.9966,
+        "std": 0.004
+      },
+      "marginal_benign_coverage": {
+        "mean": 0.9538,
+        "std": 0.0294
+      },
+      "marginal_malignant_coverage": {
+        "mean": 0.8583,
+        "std": 0.0703
+      },
+      "marginal_referral": {
+        "mean": 0.0743,
+        "std": 0.0397
+      },
+      "classwise_benign_coverage": {
+        "mean": 0.9328,
+        "std": 0.0396
+      },
+      "classwise_malignant_coverage": {
+        "mean": 0.9279,
+        "std": 0.0683
+      },
+      "classwise_referral": {
+        "mean": 0.0573,
+        "std": 0.0383
+      },
+      "splits_with_lower_brier_than_logistic": 1,
+      "times_selected": 0
+    },
+    "RandomForest+Isotonic": {
+      "brier": {
+        "mean": 0.0317,
+        "std": 0.0097
+      },
+      "auroc": {
+        "mean": 0.9894,
+        "std": 0.0103
+      },
+      "marginal_benign_coverage": {
+        "mean": 0.9435,
+        "std": 0.0341
+      },
+      "marginal_malignant_coverage": {
+        "mean": 0.8912,
+        "std": 0.0682
+      },
+      "marginal_referral": {
+        "mean": 0.0515,
+        "std": 0.0444
+      },
+      "classwise_benign_coverage": {
+        "mean": 0.9309,
+        "std": 0.0527
+      },
+      "classwise_malignant_coverage": {
+        "mean": 0.9334,
+        "std": 0.0569
+      },
+      "classwise_referral": {
+        "mean": 0.0418,
+        "std": 0.0438
+      },
+      "splits_with_lower_brier_than_logistic": 1,
+      "times_selected": 0
+    },
+    "HistGradientBoosting+Platt": {
+      "brier": {
+        "mean": 0.03,
+        "std": 0.0078
+      },
+      "auroc": {
+        "mean": 0.9933,
+        "std": 0.0056
+      },
+      "marginal_benign_coverage": {
+        "mean": 0.9388,
+        "std": 0.0337
+      },
+      "marginal_malignant_coverage": {
+        "mean": 0.8802,
+        "std": 0.0546
+      },
+      "marginal_referral": {
+        "mean": 0.0661,
+        "std": 0.0354
+      },
+      "classwise_benign_coverage": {
+        "mean": 0.9303,
+        "std": 0.0398
+      },
+      "classwise_malignant_coverage": {
+        "mean": 0.9263,
+        "std": 0.0617
+      },
+      "classwise_referral": {
+        "mean": 0.0497,
+        "std": 0.0384
+      },
+      "splits_with_lower_brier_than_logistic": 2,
+      "times_selected": 0
+    },
+    "PyTorch_MCDropout_ResMLP": {
+      "brier": {
+        "mean": 0.0232,
+        "std": 0.014
+      },
+      "auroc": {
+        "mean": 0.9944,
+        "std": 0.0058
+      },
+      "marginal_benign_coverage": {
+        "mean": 0.9192,
+        "std": 0.0412
+      },
+      "marginal_malignant_coverage": {
+        "mean": 0.9264,
+        "std": 0.0486
+      },
+      "marginal_referral": {
+        "mean": 0.0693,
+        "std": 0.0372
+      },
+      "classwise_benign_coverage": {
+        "mean": 0.9337,
+        "std": 0.0321
+      },
+      "classwise_malignant_coverage": {
+        "mean": 0.935,
+        "std": 0.0535
+      },
+      "classwise_referral": {
+        "mean": 0.0506,
+        "std": 0.0375
+      },
+      "splits_with_lower_brier_than_logistic": 13,
+      "times_selected": 4
+    }
+  }
+}
