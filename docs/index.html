@@ -3,51 +3,76 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MedicalAI: conformal triage demo</title>
+<title>MedicalAI: when should a model ask a clinician?</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:#f5f7f9;--card:#fff;--ink:#17202a;--mute:#5d6b79;--line:#dde3e9;--good:#18794e;--bad:#b42318;--warn:#a15c00}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1419;--card:#182028;--ink:#e8edf2;--mute:#9aa8b6;--line:#2b3641;--good:#4cc38a;--bad:#ff7a70;--warn:#f5b54a}}
-body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif}
-main{max-width:760px;margin:auto;padding:24px 16px}
-h1{font-size:24px;margin:0}h2{font-size:16px;margin:0 0 10px}
-p{color:var(--mute)}a{color:inherit}
-section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-top:14px}
-.warn{border-color:var(--warn);color:var(--warn)}
-select,button{font:inherit;padding:7px 10px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-#prob{font-size:40px;font-weight:700}#decision{font-size:18px;font-weight:600}
-.row{display:grid;grid-template-columns:minmax(0,1fr) 1fr 56px;gap:8px;align-items:center;font-size:13px;margin:5px 0}
-.bar{height:10px;border-radius:5px}
-table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
+:root{color-scheme:light dark;--bg:#fbfcfe;--ink:#1b1f3b;--mute:#5a6078;--line:#d9dce8;--stain:#4b3f8f;--benign:#0f766e;--malignant:#b4235a;--refer:#a25f00}
+@media (prefers-color-scheme:dark){:root{--bg:#12142a;--ink:#eceefa;--mute:#a7acc6;--line:#30345a;--stain:#a99cf0;--benign:#48c7b8;--malignant:#ff79a8;--refer:#f2b34c}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif}
+main{max-width:960px;margin:auto;padding:40px 20px 64px}
+h1,h2,#decision{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.2}
+h1{font-size:clamp(28px,5vw,42px);margin:0 0 12px;max-width:20ch}
+h2{font-size:21px;margin:0 0 8px}
+p{color:var(--mute);margin:0 0 12px;max-width:68ch}
+a{color:var(--stain)}
+section{border-top:1px solid var(--line);margin-top:32px;padding-top:24px}
+svg{width:100%;height:auto;display:block;overflow:visible}
+svg text{fill:var(--mute);font-size:13px}
+circle{cursor:pointer}
+.controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+select,button{font:inherit;padding:6px 14px;border-radius:4px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--stain)}
+:focus-visible{outline:2px solid var(--stain);outline-offset:2px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:32px}
+#decision{font-size:30px;margin:0}
+#prob{font-size:18px;margin:6px 0}
+.row{display:grid;grid-template-columns:150px 1fr 48px;gap:10px;align-items:center;font-size:14px;margin:7px 0;font-variant-numeric:tabular-nums}
+.track{position:relative;height:10px}
+.track::before{content:"";position:absolute;left:50%;top:-4px;bottom:-4px;border-left:1px solid var(--line)}
+.bar{position:absolute;top:0;bottom:0}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+td,th{text-align:left;padding:8px 8px 8px 0;border-bottom:1px solid var(--line)}
+footer{color:var(--mute);font-size:14px;margin-top:32px}
 </style>
 </head>
 <body>
 <main>
-<h1>MedicalAI: conformal triage demo</h1>
-<p>A logistic regression model scores a tumour sample. If it can’t commit to one label at the chosen confidence level, it refers the case to a clinician.</p>
-<section class="warn">Research demonstration on a small public dataset. Not a medical device; do not use it for any clinical decision.</section>
+<h1>When should a model ask a clinician?</h1>
+<p>A logistic regression model scores tumour samples it has not trained on. Where it cannot commit to one label, it refers the case instead of guessing.</p>
+<p><strong>Research demonstration, not a medical device. Do not use it for any clinical decision.</strong></p>
 <section>
-<h2>Choose a held-out case</h2>
+<h2>114 held-out cases</h2>
+<p>Each dot is one sample, placed by its estimated probability of malignancy and coloured by its recorded diagnosis (teal benign, pink malignant). Select a dot to inspect it. The scale is stretched near 0% and 100%.</p>
+<svg id="plot" viewBox="0 0 920 230" role="img" aria-label="Held-out cases on a probability scale with benign, referral and malignant zones"></svg>
+<div class="controls">
 <select id="case" aria-label="Held-out case"></select>
 <button id="next" type="button">Next case</button>
-<div id="prob"></div>
-<p>estimated probability of malignancy</p>
+<button id="nextRef" type="button">Next referred case</button>
+</div>
+</section>
+<section class="cols">
+<div aria-live="polite">
+<h2 id="title"></h2>
 <div id="decision"></div>
+<div id="prob"></div>
 <p id="truth"></p>
-</section>
-<section>
-<h2>What moved the score most</h2>
-<p>Red pushes towards malignant, green towards benign (contribution to the log-odds).</p>
+</div>
+<div>
+<h2>What moved the score</h2>
+<p>Left pushes towards benign, right towards malignant.</p>
 <div id="bars"></div>
+</div>
 </section>
 <section>
-<h2>Mean over 30 splits</h2>
+<h2>Why the simpler model</h2>
 <table>
-<tr><th>Model</th><th>Brier (lower is better)</th><th>AUROC</th></tr>
+<tr><th>Mean over 30 splits</th><th>Brier score (lower is better)</th><th>AUROC</th></tr>
 <tr><td>Logistic regression</td><td>0.0199</td><td>0.9961</td></tr>
 <tr><td>MC-dropout residual MLP</td><td>0.0232</td><td>0.9944</td></tr>
 </table>
-<p>The neural network did not beat the simple baseline, so this demo uses the baseline. Data: Wisconsin Diagnostic Breast Cancer (UCI). <a href="https://github.com/AbdullahSattorovv/MedicalAI">Code and method</a></p>
+<p style="margin-top:12px">The neural network did not beat logistic regression, so this page runs logistic regression.</p>
 </section>
+<footer>Data: Wisconsin Diagnostic Breast Cancer, UCI Machine Learning Repository. <a href="https://github.com/AbdullahSattorovv/MedicalAI">Code and method on GitHub</a></footer>
 </main>
 <script src="demo-data.js"></script>
 <script>
@@ -59,28 +84,66 @@ function score(x) {
     const decision = benign === malignant ? "refer_clinician" : malignant ? "malignant" : "benign";
     return { p, decision, parts };
 }
+const looks = { benign: ["Benign", "benign"], malignant: ["Malignant", "malignant"], refer_clinician: ["Refer to a clinician", "refer"] };
+const results = DEMO.cases.map(score);
+const clamp = (v) => Math.min(14, Math.max(-14, v));
+const xOf = (p) => 10 + 900 * (clamp(Math.log(p / (1 - p))) + 14) / 28;
+let current = 0;
+
+function drawPlot() {
+    // Shade each stretch of the scale by the decision the model would make there.
+    const cuts = [-14, ...DEMO.q.flatMap((q, i) => { const p = i ? 1 - q : q; return clamp(Math.log(p / (1 - p))); }).sort((a, b) => a - b), 14];
+    let svg = "";
+    for (let i = 0; i < cuts.length - 1; i++) {
+        const a = cuts[i], b = cuts[i + 1];
+        if (b - a < 0.01) continue;
+        const p = 1 / (1 + Math.exp(-(a + b) / 2));
+        const low = p <= DEMO.q[0], high = 1 - p <= DEMO.q[1];
+        const [label, colour] = looks[low === high ? "refer_clinician" : high ? "malignant" : "benign"];
+        const x = 10 + 900 * (a + 14) / 28, w = 900 * (b - a) / 28;
+        svg += `<rect x="${x}" y="24" width="${w}" height="170" fill="var(--${colour})" opacity=".1"/><text x="${x + w / 2}" y="16" text-anchor="middle">${w < 90 ? "Refer" : label}</text>`;
+    }
+    const stacks = {};
+    results.forEach((r, k) => {
+        const bin = Math.round(xOf(r.p) / 11);
+        const n = stacks[bin] = (stacks[bin] || 0) + 1;
+        const col = Math.floor((n - 1) / 17), row = (n - 1) % 17;
+        svg += `<circle data-k="${k}" cx="${bin * 11 + col * 3}" cy="${186 - row * 9.5}" r="${k === current ? 7 : 4.2}" fill="var(--${DEMO.truth[k] ? "malignant" : "benign"})" stroke="var(--ink)" stroke-width="${k === current ? 2.5 : 0}"><title>Case ${k + 1}</title></circle>`;
+    });
+    for (const [p, label] of [[0.0001, "0.01%"], [0.01, "1%"], [0.5, "50%"], [0.99, "99%"], [0.9999, "99.99%"]]) {
+        svg += `<text x="${xOf(p)}" y="218" text-anchor="middle">${label}</text>`;
+    }
+    $("plot").innerHTML = svg;
+}
+
 function show(k) {
-    const { p, decision, parts } = score(DEMO.cases[k]);
-    const look = { benign: ["Benign", "good"], malignant: ["Malignant", "bad"], refer_clinician: ["Refer to clinician", "warn"] }[decision];
-    $("prob").textContent = (100 * p).toFixed(1) + "%";
-    $("decision").textContent = "Decision: " + look[0];
-    $("decision").style.color = `var(--${look[1]})`;
-    $("truth").textContent = "Recorded diagnosis: " + (DEMO.truth[k] ? "malignant" : "benign");
+    current = k;
+    const { p, decision, parts } = results[k];
+    const [label, colour] = looks[decision];
+    $("case").value = k;
+    $("title").textContent = `Case ${k + 1}`;
+    $("decision").textContent = label;
+    $("decision").style.color = `var(--${colour})`;
+    $("prob").textContent = `Estimated probability of malignancy: ${p < 0.001 ? "below 0.1%" : p > 0.999 ? "above 99.9%" : (100 * p).toFixed(1) + "%"}`;
+    $("truth").textContent = `Recorded diagnosis: ${DEMO.truth[k] ? "malignant" : "benign"}`;
     const top = parts.map((v, i) => [v, i]).sort((a, b) => Math.abs(b[0]) - Math.abs(a[0])).slice(0, 6);
     const max = Math.abs(top[0][0]) || 1;
     $("bars").innerHTML = top.map(([v, i]) =>
-        `<div class="row"><span>${DEMO.names[i]}</span><span><div class="bar" style="width:${100 * Math.abs(v) / max}%;background:var(--${v > 0 ? "bad" : "good"})"></div></span><span>${v > 0 ? "+" : ""}${v.toFixed(2)}</span></div>`).join("");
+        `<div class="row"><span>${DEMO.names[i]}</span><span class="track"><span class="bar" style="${v > 0 ? "left" : "right"}:50%;width:${50 * Math.abs(v) / max}%;background:var(--${v > 0 ? "malignant" : "benign"})"></span></span><span>${v > 0 ? "+" : ""}${v.toFixed(2)}</span></div>`).join("");
+    drawPlot();
 }
-DEMO.cases.forEach((x, k) => {
-    const referred = score(x).decision === "refer_clinician" ? " (referred)" : "";
-    $("case").add(new Option(`Case ${k + 1}${referred}`, k));
-});
+
+results.forEach((r, k) => $("case").add(new Option(`Case ${k + 1}${r.decision === "refer_clinician" ? " (referred)" : ""}`, k)));
 $("case").addEventListener("change", (e) => show(+e.target.value));
-$("next").addEventListener("click", () => {
-    $("case").value = (+$("case").value + 1) % DEMO.cases.length;
-    show(+$("case").value);
+$("next").addEventListener("click", () => show((current + 1) % results.length));
+$("nextRef").addEventListener("click", () => {
+    for (let step = 1; step <= results.length; step++) {
+        const k = (current + step) % results.length;
+        if (results[k].decision === "refer_clinician") return show(k);
+    }
 });
-show(0);
+$("plot").addEventListener("click", (e) => e.target.dataset.k && show(+e.target.dataset.k));
+show(Math.max(0, results.findIndex((r) => r.decision === "refer_clinician")));
 </script>
 </body>
 </html>
