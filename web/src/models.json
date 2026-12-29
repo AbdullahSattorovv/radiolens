@@ -59,41 +59,47 @@
  {
   "id": "brain-mri",
   "name": "Brain MRI",
-  "note": "Classifies four brain tumour categories.",
+  "note": "Sorts an MRI slice into four classes.",
   "labels": [
    "Glioma",
    "Meningioma",
-   "Pituitary tumor",
-   "No tumor"
+   "No tumor",
+   "Pituitary tumor"
   ],
-  "size": 224,
+  "size": 299,
   "channels": 3,
   "mean": [
-   0.485,
-   0.456,
-   0.406
+   0.5,
+   0.5,
+   0.5
   ],
   "std": [
-   0.229,
-   0.224,
-   0.225
+   0.5,
+   0.5,
+   0.5
   ],
-  "activation": "softmax",
-  "pending": true,
-  "arch": "ONNX, supplied by you",
+  "activation": "none",
+  "arch": "Xception",
   "input": "Axial MRI slice",
-  "source": "Local file",
-  "group": "MRI"
+  "group": "MRI",
+  "tested": "98% accuracy on 600 test-folder images.",
+  "stretch": true,
+  "source": "See NOTICE"
  },
  {
   "id": "skin",
   "name": "Skin lesion",
-  "note": "Separates benign from malignant lesions.",
+  "note": "Finds the lesion, then classifies it.",
   "labels": [
-   "Benign",
-   "Malignant"
+   "Melanocytic nevus",
+   "Melanoma",
+   "Benign keratosis",
+   "Basal cell carcinoma",
+   "Actinic keratosis",
+   "Vascular lesion",
+   "Dermatofibroma"
   ],
-  "size": 224,
+  "size": 256,
   "channels": 3,
   "mean": [
    0.485,
@@ -106,11 +112,14 @@
    0.225
   ],
   "activation": "softmax",
-  "pending": true,
-  "arch": "ONNX, supplied by you",
+  "arch": "U-Net crop, then EfficientNet-B2",
   "input": "Dermoscopy photo",
-  "source": "Local file",
-  "group": "Photo"
+  "group": "Photo",
+  "temperature": 1.7248,
+  "segment": true,
+  "tested": "Author reports 76.1% balanced accuracy on test data.",
+  "stretch": true,
+  "source": "See NOTICE"
  },
  {
   "id": "retina",
@@ -136,38 +145,36 @@
    0.225
   ],
   "activation": "softmax",
-  "pending": true,
-  "arch": "ONNX, supplied by you",
+  "arch": "EfficientNet-B0",
   "input": "Fundus photo",
-  "source": "Local file",
-  "group": "Photo"
+  "group": "Photo",
+  "tested": "92.5% balanced accuracy on 750 images, likely including training images.",
+  "stretch": true,
+  "source": "See NOTICE"
  },
  {
   "id": "bone",
   "name": "Bone fracture",
-  "note": "",
+  "note": "Looks for a fracture on a radiograph.",
   "labels": [
    "Fracture",
    "No fracture"
   ],
   "size": 224,
-  "channels": 3,
+  "channels": 1,
   "mean": [
-   0.485,
-   0.456,
-   0.406
+   0.5
   ],
   "std": [
-   0.229,
-   0.224,
-   0.225
+   0.5
   ],
   "activation": "softmax",
-  "arch": "ONNX, supplied by you",
+  "arch": "ResNet-18",
   "input": "Limb radiograph",
-  "source": "Local file",
   "group": "X-ray",
-  "pending": true
+  "tested": "97.3% accuracy on 300 test-folder images.",
+  "stretch": true,
+  "source": "See NOTICE"
  },
  {
   "id": "kidney",
@@ -201,29 +208,30 @@
  {
   "id": "breast",
   "name": "Breast ultrasound",
-  "note": "",
+  "note": "Classifies an ultrasound image into three classes.",
   "labels": [
    "Benign",
    "Malignant",
    "Normal"
   ],
-  "size": 224,
+  "size": 128,
   "channels": 3,
   "mean": [
-   0.485,
-   0.456,
-   0.406
+   0,
+   0,
+   0
   ],
   "std": [
-   0.229,
-   0.224,
-   0.225
+   1,
+   1,
+   1
   ],
-  "activation": "softmax",
-  "arch": "ONNX, supplied by you",
+  "activation": "none",
+  "arch": "VGG16",
   "input": "Breast ultrasound image",
-  "source": "Local file",
   "group": "Ultrasound",
-  "pending": true
+  "tested": "89% on the author's test set, 76% balanced on original images. Misses about 29% of malignant cases.",
+  "stretch": true,
+  "source": "See NOTICE"
  }
 ]

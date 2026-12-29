@@ -1,0 +1,31 @@
+{
+ "note": "Quick checks on samples, not clinical validation.",
+ "brain-mri": {
+  "n": 600,
+  "accuracy": 0.98,
+  "split": "test folder, class order corrected"
+ },
+ "bone": {
+  "n": 300,
+  "accuracy": 0.973,
+  "split": "test folder"
+ },
+ "retina": {
+  "n": 750,
+  "balanced_accuracy": 0.925,
+  "split": "undocumented, likely includes training images"
+ },
+ "breast": {
+  "author_test_n": 316,
+  "author_test_accuracy": 0.892,
+  "original_images_n": 433,
+  "balanced_accuracy": 0.756,
+  "malignant_recall": 0.707
+ },
+ "skin": {
+  "author_test_balanced_accuracy": 0.761,
+  "local_sample_n": 560,
+  "local_sample_accuracy": 0.939,
+  "split": "local sample overlaps training"
+ }
+}

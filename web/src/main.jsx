@@ -1,7 +1,7 @@
 import React,{useState,useRef,useEffect} from "react";
 import {createRoot} from "react-dom/client";
 import models from "./models.json";
-import {toCanvas,predict,explain,stability,loadLocal,isColour} from "./infer";
+import {prepare,predict,explain,stability,loadLocal,isColour} from "./infer";
 import "./style.css";
 
 const REPO="https://github.com/AbdullahSattorovv/radiolens";
@@ -43,9 +43,9 @@ function App(){
   }
   async function load(file){
     if(!file||busy||!ready)return;
-    reset();setBusy(true);setStatus(m.pending?"Analyzing":"Analyzing. The first run downloads 28 MB.");
+    reset();setBusy(true);setStatus(m.pending?"Analyzing":"Analyzing. The first run downloads the model.");
     try{
-      const c=toCanvas(await createImageBitmap(file),m.size);setFilm(c);
+      const c=await prepare(m,await createImageBitmap(file));setFilm(c);
       const start=performance.now(),s=await predict(m,c);
       setScores(s);setInfo({ms:Math.round(performance.now()-start),warn:m.channels===1&&isColour(c)});
       setStatus("Checking score stability");setRange(await stability(m,c,s));setStatus("");
@@ -110,6 +110,7 @@ function App(){
           {!rows&&<ul>{m.labels.map(l=><li key={l}>{nice(l)}</li>)}</ul>}
           {rows&&<><p className="fine">Scores are not disease probabilities.{m.thresholds&&" 0.50 is the flagging threshold."}</p>
             <button className="btn" disabled={busy} onClick={report}>Download report</button></>}
+          {m.tested&&<p className="fine">{m.tested}</p>}
           <p className="meta">{m.arch}, {m.size} px{info.ms!=null&&`, ${info.ms} ms`}</p>
         </section>
       </div>
