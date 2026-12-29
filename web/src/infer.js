@@ -1,4 +1,5 @@
 import * as ort from "onnxruntime-web/wasm";
+import {toScores,spread} from "./lib";
 ort.env.wasm.wasmPaths="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";
 ort.env.wasm.numThreads=1;
 const cache={};
@@ -20,12 +21,7 @@ export async function predict(m,canvas){
   }
   const s=await session(m);
   const out=await s.run({[s.inputNames[0]]:new ort.Tensor("float32",x,[1,m.channels,n,n])});
-  const z=Array.from(out[s.outputNames[0]].data);
-  if(m.activation==="softmax"){const e=z.map(v=>Math.exp(v-Math.max(...z))),t=e.reduce((a,b)=>a+b);return e.map(v=>v/t)}
-  return z.map((v,i)=>{
-    const p=1/(1+Math.exp(-v)),t=m.thresholds?.[i];
-    return t==null?p:p<t?p/(2*t):1-(1-p)/(2*(1-t));   // 0.5 = the model's operating point
-  });
+  return toScores(Array.from(out[s.outputNames[0]].data),m.activation,m.thresholds);
 }
 // Occlusion sensitivity: how much the score drops when each tile is hidden.
 export async function explain(m,canvas,k,base,onStep){
@@ -36,4 +32,22 @@ export async function explain(m,canvas,k,base,onStep){
     drop.push(Math.max(0,base-(await predict(m,c))[k]));onStep(i+1);
   }
   const max=Math.max(...drop);return drop.map(d=>max?d/max:0);
+}
+
+// Sensitivity to mild, label-preserving changes: zoom, rotation and exposure (gamma).
+const VARIANTS=[{zoom:1.06},{angle:5},{angle:-5},{gamma:.85},{gamma:1.18}];
+export async function stability(m,canvas,base,onStep){
+  const runs=[base];
+  for(const [i,{zoom=1,angle=0,gamma=1}] of VARIANTS.entries()){
+    const c=document.createElement("canvas");c.width=c.height=m.size;
+    const x=c.getContext("2d"),h=m.size/2;
+    x.translate(h,h);x.rotate(angle*Math.PI/180);x.scale(zoom,zoom);x.drawImage(canvas,-h,-h);
+    if(gamma!==1){
+      const d=x.getImageData(0,0,m.size,m.size);
+      for(let j=0;j<d.data.length;j++) if(j%4<3) d.data[j]=255*(d.data[j]/255)**gamma;
+      x.putImageData(d,0,0);
+    }
+    runs.push(await predict(m,c));onStep(i+1,VARIANTS.length);
+  }
+  return spread(runs);
 }
