@@ -4,7 +4,16 @@
 
 A reproducible research-engineering demonstration of clinical risk modeling with probability calibration, decision-curve analysis, subgroup auditing, Monte Carlo dropout, and split-conformal referral. The example uses the public Wisconsin Diagnostic Breast Cancer dataset bundled with scikit-learn.
 
-**[Live demo](https://abdullahsattorovv.github.io/radiolens/)**: chest X-ray findings with occlusion heatmaps, running entirely in the browser (React, ONNX Runtime Web). The X-ray model is a pretrained third-party network, credited in [NOTICE](NOTICE). See [web/](web/) to add models.
+**[Live demo](https://abdullahsattorovv.github.io/radiolens/)**
+
+## Web app
+
+- Chest X-ray screening (18 findings) that runs fully in the browser with ONNX Runtime Web
+- Occlusion heatmaps showing which regions drive a score
+- Local ONNX loading for brain MRI, skin and retina classifiers (no weights are bundled for these)
+- Input check for colour images, model card and JSON report export
+
+Built with React and Vite. The chest model is a pretrained third-party network, credited in [NOTICE](NOTICE). See [web/](web/) to add models.
 
 The repository also holds a tabular clinical-risk benchmark, described below.
 

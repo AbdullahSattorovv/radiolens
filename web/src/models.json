@@ -2,7 +2,7 @@
  {
   "id": "chest-xray",
   "name": "Chest X-ray",
-  "note": "Screens a frontal film for thoracic findings.",
+  "note": "Screens a frontal chest film for 18 findings.",
   "labels": [
    "Atelectasis",
    "Consolidation",
@@ -49,12 +49,15 @@
    -1024,
    1024
   ],
-  "activation": "sigmoid"
+  "activation": "sigmoid",
+  "arch": "DenseNet-121",
+  "input": "Frontal chest radiograph",
+  "source": "TorchXRayVision, Apache-2.0"
  },
  {
   "id": "brain-mri",
   "name": "Brain MRI",
-  "note": "Weights not installed yet.",
+  "note": "Classifies four brain tumour categories.",
   "labels": [
    "Glioma",
    "Meningioma",
@@ -74,12 +77,15 @@
    0.225
   ],
   "activation": "softmax",
-  "pending": true
+  "pending": true,
+  "arch": "Your ONNX model",
+  "input": "Axial MRI slice",
+  "source": "Set by your weights"
  },
  {
   "id": "skin",
   "name": "Skin lesion",
-  "note": "Weights not installed yet.",
+  "note": "Separates benign from malignant lesions.",
   "labels": [
    "Benign",
    "Malignant"
@@ -97,12 +103,15 @@
    0.225
   ],
   "activation": "softmax",
-  "pending": true
+  "pending": true,
+  "arch": "Your ONNX model",
+  "input": "Dermoscopy photo",
+  "source": "Set by your weights"
  },
  {
   "id": "retina",
   "name": "Retina",
-  "note": "Weights not installed yet.",
+  "note": "Grades diabetic retinopathy.",
   "labels": [
    "No DR",
    "Mild",
@@ -123,6 +132,9 @@
    0.225
   ],
   "activation": "softmax",
-  "pending": true
+  "pending": true,
+  "arch": "Your ONNX model",
+  "input": "Fundus photo",
+  "source": "Set by your weights"
  }
 ]

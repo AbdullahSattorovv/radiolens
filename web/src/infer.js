@@ -37,3 +37,19 @@ export async function explain(m,canvas,k,base,onStep){
   }
   const max=Math.max(...drop);return drop.map(d=>max?d/max:0);
 }
+
+// Use a local ONNX file for a model that ships without weights. Nothing is uploaded.
+export async function loadLocal(m,file){
+  const s=await ort.InferenceSession.create(new Uint8Array(await file.arrayBuffer()));
+  cache[m.id]=Promise.resolve(s);
+  try{
+    const n=m.size,out=await s.run({[s.inputNames[0]]:new ort.Tensor("float32",new Float32Array(m.channels*n*n),[1,m.channels,n,n])});
+    if(out[s.outputNames[0]].data.length!==m.labels.length)throw new Error("class count");
+  }catch(e){delete cache[m.id];throw e}
+}
+// Cheap input check: radiographs are grayscale.
+export function isColour(c){
+  const d=c.getContext("2d").getImageData(0,0,c.width,c.height).data;let t=0;
+  for(let i=0;i<d.length;i+=4)t+=Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2]);
+  return t/(d.length/4)>12;
+}
