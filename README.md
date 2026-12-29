@@ -1,6 +1,6 @@
 # radiolens
 
-Two research demos: a calibrated clinical-risk benchmark and an in-browser chest X-ray viewer.
+Two research demos: a calibrated clinical-risk benchmark and an in-browser medical image viewer.
 
 [![CI](https://github.com/AbdullahSattorovv/radiolens/actions/workflows/ci.yml/badge.svg)](https://github.com/AbdullahSattorovv/radiolens/actions/workflows/ci.yml)
 
@@ -8,9 +8,9 @@ Two research demos: a calibrated clinical-risk benchmark and an in-browser chest
 
 > Not a medical device. Do not use for clinical decisions.
 
-## Chest X-ray viewer
+## Medical image viewer
 
-Scores 18 findings with ONNX Runtime Web and shows occlusion heatmaps. The model is a pretrained third-party network, credited in [NOTICE](NOTICE). See [web/](web/) to add models.
+Chest X-ray, brain MRI, skin lesion, retina, bone fracture and breast ultrasound models run with ONNX Runtime Web, with occlusion heatmaps. Kidney CT accepts your own ONNX file. All models are pretrained third-party networks, credited in [NOTICE](NOTICE); test results and limits are in [model_evaluation.json](artifacts/model_evaluation.json). See [web/](web/) to add models.
 
 ## Risk benchmark
 
