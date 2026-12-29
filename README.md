@@ -10,7 +10,8 @@ A reproducible research-engineering demonstration of clinical risk modeling with
 
 - Chest X-ray screening (18 findings) that runs fully in the browser with ONNX Runtime Web
 - Occlusion heatmaps showing which regions drive a score
-- Stability check: each score is recomputed under small zoom and exposure changes
+- Stability check with a "needs review" flag when small image changes move a score across the threshold
+- Robustness test: rotate, blur or add noise, then rescore
 - Slots for MRI, CT, ultrasound, fracture, skin and retina weights, with a sample X-ray to try
 - Local ONNX loading for the other classifiers (only chest X-ray weights are bundled)
 - Input check for colour images, model card and JSON report export
