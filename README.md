@@ -1,8 +1,8 @@
-# radiolens: Calibrated Risk Modeling and Conformal Triage
+# radiolens: Medical Image Demo and Calibrated Risk Modeling
 
 [![CI](https://github.com/AbdullahSattorovv/radiolens/actions/workflows/ci.yml/badge.svg)](https://github.com/AbdullahSattorovv/radiolens/actions/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 
-A reproducible research-engineering demonstration of clinical risk modeling with probability calibration, decision-curve analysis, subgroup auditing, Monte Carlo dropout, and split-conformal referral. The example uses the public Wisconsin Diagnostic Breast Cancer dataset bundled with scikit-learn.
+Two research demonstrations: an in-browser chest X-ray viewer with explanation heatmaps, and a reproducible study of clinical risk modeling with probability calibration, decision-curve analysis, subgroup auditing, Monte Carlo dropout, and split-conformal referral. The example uses the public Wisconsin Diagnostic Breast Cancer dataset bundled with scikit-learn.
 
 **[Live demo](https://abdullahsattorovv.github.io/radiolens/)**
 
@@ -90,7 +90,7 @@ docker build -t medical-ai-triage .
 
 ## Limitations
 
-- The demonstration uses one small public cohort (`n=569`) and one fixed split. High in-distribution scores do not establish transportability or prospective performance.
+- The demonstration uses one small public cohort (`n=569`); repeated splits reuse the same patients. High in-distribution scores do not establish transportability or prospective performance.
 - The held-out test set has 114 samples; subgroup estimates and bootstrap intervals are correspondingly uncertain.
 - Conformal coverage holds per class on average under exchangeability, not for each subgroup or future deployment population.
 - The API returns model outputs for engineering demonstration only. It does not provide clinical interpretation, validated decision thresholds, monitoring, authentication, or a production deployment policy.
