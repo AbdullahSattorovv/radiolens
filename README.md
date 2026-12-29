@@ -10,7 +10,9 @@ A reproducible research-engineering demonstration of clinical risk modeling with
 
 - Chest X-ray screening (18 findings) that runs fully in the browser with ONNX Runtime Web
 - Occlusion heatmaps showing which regions drive a score
-- Local ONNX loading for brain MRI, skin and retina classifiers (no weights are bundled for these)
+- Stability check: each score is recomputed under small zoom and exposure changes
+- Slots for MRI, CT, ultrasound, fracture, skin and retina weights, with a sample X-ray to try
+- Local ONNX loading for the other classifiers (only chest X-ray weights are bundled)
 - Input check for colour images, model card and JSON report export
 
 Built with React and Vite. The chest model is a pretrained third-party network, credited in [NOTICE](NOTICE). See [web/](web/) to add models.
@@ -94,3 +96,6 @@ docker build -t medical-ai-triage .
 - The held-out test set has 114 samples; subgroup estimates and bootstrap intervals are correspondingly uncertain.
 - Conformal coverage holds per class on average under exchangeability, not for each subgroup or future deployment population.
 - The API returns model outputs for engineering demonstration only. It does not provide clinical interpretation, validated decision thresholds, monitoring, authentication, or a production deployment policy.
+
+## Adding weights
+Convert with `scripts/to_onnx.py`, check the label order and preprocessing in `src/models.json`, remove `pending`, and record the source and license in `../NOTICE`.
