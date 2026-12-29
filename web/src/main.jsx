@@ -29,7 +29,7 @@ function App(){
   const rows=scores&&m.labels.map((l,i)=>({l,i,p:scores[i]})).filter(r=>r.l).sort((a,b)=>b.p-a.p).slice(0,8);
 
   return <main>
-    <header><h1>Radiolens</h1><p>Medical image analysis that runs in your browser. Your images never leave your device.</p></header>
+    <header><h1>radiolens</h1><p>Medical image analysis that runs in your browser. Your images never leave your device.</p></header>
     <nav aria-label="Choose a model">{models.map(x=>
       <button key={x.id} disabled={x.pending||busy} aria-pressed={x.id===m.id} onClick={()=>{setM(x);reset()}}>
         {x.name}{x.pending&&<small>Coming soon</small>}</button>)}</nav>
@@ -47,7 +47,7 @@ function App(){
         {rows&&<p className="fine">Scores are model outputs, not probabilities of disease. Above 0.50 means past the model’s flagging threshold. The model always returns scores, even for images that are not chest X-rays.</p>}
       </section>
     </div>
-    <footer>Research demonstration, not a medical device. Do not use it to make clinical decisions. <a href="https://github.com/AbdullahSattorovv/Radiolens">Source code and model credits</a></footer>
+    <footer>Research demonstration, not a medical device. Do not use it to make clinical decisions. <a href="https://github.com/AbdullahSattorovv/radiolens">Source code and model credits</a></footer>
   </main>;
 }
 createRoot(document.getElementById("root")).render(<App/>);

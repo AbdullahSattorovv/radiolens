@@ -1,10 +1,10 @@
-# Radiolens: Calibrated Risk Modeling and Conformal Triage
+# radiolens: Calibrated Risk Modeling and Conformal Triage
 
-[![CI](https://github.com/AbdullahSattorovv/Radiolens/actions/workflows/ci.yml/badge.svg)](https://github.com/AbdullahSattorovv/Radiolens/actions/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
+[![CI](https://github.com/AbdullahSattorovv/radiolens/actions/workflows/ci.yml/badge.svg)](https://github.com/AbdullahSattorovv/radiolens/actions/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 
 A reproducible research-engineering demonstration of clinical risk modeling with probability calibration, decision-curve analysis, subgroup auditing, Monte Carlo dropout, and split-conformal referral. The example uses the public Wisconsin Diagnostic Breast Cancer dataset bundled with scikit-learn.
 
-**[Live demo](https://abdullahsattorovv.github.io/Radiolens/)**: chest X-ray findings with occlusion heatmaps, running entirely in the browser (React, ONNX Runtime Web). The X-ray model is a pretrained third-party network, credited in [NOTICE](NOTICE). See [web/](web/) to add models.
+**[Live demo](https://abdullahsattorovv.github.io/radiolens/)**: chest X-ray findings with occlusion heatmaps, running entirely in the browser (React, ONNX Runtime Web). The X-ray model is a pretrained third-party network, credited in [NOTICE](NOTICE). See [web/](web/) to add models.
 
 The repository also holds a tabular clinical-risk benchmark, described below.
 
