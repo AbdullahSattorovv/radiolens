@@ -2,7 +2,7 @@ import * as ort from "onnxruntime-web/wasm";
 ort.env.wasm.wasmPaths="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";
 ort.env.wasm.numThreads=1;
 const cache={};
-export const session=m=>cache[m.id]??=ort.InferenceSession.create(`./models/${m.id}.onnx`).catch(e=>{delete cache[m.id];throw e});
+export const session=m=>cache[m.weights??m.id]??=ort.InferenceSession.create(`./models/${m.weights??m.id}.onnx`).catch(e=>{delete cache[m.weights??m.id];throw e});
 
 // Center-crop to a square and resize, as the model was trained.
 export function toCanvas(img,size){
@@ -21,6 +21,7 @@ export async function predict(m,canvas){
   const s=await session(m);
   const out=await s.run({[s.inputNames[0]]:new ort.Tensor("float32",x,[1,m.channels,n,n])});
   const z=Array.from(out[s.outputNames[0]].data);
+  if(m.activation==="none")return z;
   if(m.activation==="softmax"){const e=z.map(v=>Math.exp(v-Math.max(...z))),t=e.reduce((a,b)=>a+b);return e.map(v=>v/t)}
   return z.map((v,i)=>{
     const p=1/(1+Math.exp(-v)),t=m.thresholds?.[i];
@@ -52,4 +53,16 @@ export function isColour(c){
   const d=c.getContext("2d").getImageData(0,0,c.width,c.height).data;let t=0;
   for(let i=0;i<d.length;i+=4)t+=Math.max(d[i],d[i+1],d[i+2])-Math.min(d[i],d[i+1],d[i+2]);
   return t/(d.length/4)>12;
+}
+
+// Re-score slightly altered copies. A wide range means the score is fragile.
+export async function stability(m,canvas,base){
+  const lo=[...base],hi=[...base],n=m.size;
+  for(const [zoom,light] of [[.95,1],[.9,1],[1,.9],[1,1.1]]){
+    const c=document.createElement("canvas");c.width=c.height=n;
+    const x=c.getContext("2d"),w=n*zoom,o=(n-w)/2;
+    x.filter=`brightness(${light})`;x.drawImage(canvas,o,o,w,w,0,0,n,n);
+    (await predict(m,c)).forEach((v,i)=>{lo[i]=Math.min(lo[i],v);hi[i]=Math.max(hi[i],v)});
+  }
+  return lo.map((v,i)=>[v,hi[i]]);
 }

@@ -1,7 +1,7 @@
 [
  {
   "id": "chest-xray",
-  "name": "Chest X-ray",
+  "name": "Full chest screen",
   "note": "Screens a frontal chest film for 18 findings.",
   "labels": [
    "Atelectasis",
@@ -52,12 +52,263 @@
   "activation": "sigmoid",
   "arch": "DenseNet-121",
   "input": "Frontal chest radiograph",
-  "source": "TorchXRayVision, Apache-2.0"
+  "source": "TorchXRayVision, Apache-2.0",
+  "weights": "chest-xray",
+  "group": "X-ray"
+ },
+ {
+  "id": "pneumonia",
+  "name": "Pneumonia",
+  "note": "Lung infection and related opacities.",
+  "labels": [
+   "Atelectasis",
+   "Consolidation",
+   "Infiltration",
+   "Pneumothorax",
+   "Edema",
+   "Emphysema",
+   "Fibrosis",
+   "Effusion",
+   "Pneumonia",
+   "Pleural_Thickening",
+   "Cardiomegaly",
+   "Nodule",
+   "Mass",
+   "Hernia",
+   "Lung Lesion",
+   "Fracture",
+   "Lung Opacity",
+   "Enlarged Cardiomediastinum"
+  ],
+  "thresholds": [
+   0.07423,
+   0.03829,
+   0.09815,
+   0.00981,
+   0.0236,
+   0.00225,
+   0.01006,
+   0.10325,
+   0.05681,
+   0.02679,
+   0.05032,
+   0.02399,
+   0.0194,
+   0.04289,
+   0.05337,
+   0.03598,
+   0.20205,
+   0.05015
+  ],
+  "size": 224,
+  "channels": 1,
+  "range": [
+   -1024,
+   1024
+  ],
+  "activation": "sigmoid",
+  "arch": "DenseNet-121",
+  "input": "Frontal chest radiograph",
+  "source": "TorchXRayVision, Apache-2.0",
+  "weights": "chest-xray",
+  "group": "X-ray",
+  "focus": [
+   "Pneumonia",
+   "Consolidation",
+   "Infiltration",
+   "Lung Opacity"
+  ]
+ },
+ {
+  "id": "heart",
+  "name": "Heart and fluid",
+  "note": "Heart size and fluid around the lungs.",
+  "labels": [
+   "Atelectasis",
+   "Consolidation",
+   "Infiltration",
+   "Pneumothorax",
+   "Edema",
+   "Emphysema",
+   "Fibrosis",
+   "Effusion",
+   "Pneumonia",
+   "Pleural_Thickening",
+   "Cardiomegaly",
+   "Nodule",
+   "Mass",
+   "Hernia",
+   "Lung Lesion",
+   "Fracture",
+   "Lung Opacity",
+   "Enlarged Cardiomediastinum"
+  ],
+  "thresholds": [
+   0.07423,
+   0.03829,
+   0.09815,
+   0.00981,
+   0.0236,
+   0.00225,
+   0.01006,
+   0.10325,
+   0.05681,
+   0.02679,
+   0.05032,
+   0.02399,
+   0.0194,
+   0.04289,
+   0.05337,
+   0.03598,
+   0.20205,
+   0.05015
+  ],
+  "size": 224,
+  "channels": 1,
+  "range": [
+   -1024,
+   1024
+  ],
+  "activation": "sigmoid",
+  "arch": "DenseNet-121",
+  "input": "Frontal chest radiograph",
+  "source": "TorchXRayVision, Apache-2.0",
+  "weights": "chest-xray",
+  "group": "X-ray",
+  "focus": [
+   "Cardiomegaly",
+   "Effusion",
+   "Edema",
+   "Enlarged Cardiomediastinum"
+  ]
+ },
+ {
+  "id": "nodule",
+  "name": "Nodules and masses",
+  "note": "Focal lung lesions.",
+  "labels": [
+   "Atelectasis",
+   "Consolidation",
+   "Infiltration",
+   "Pneumothorax",
+   "Edema",
+   "Emphysema",
+   "Fibrosis",
+   "Effusion",
+   "Pneumonia",
+   "Pleural_Thickening",
+   "Cardiomegaly",
+   "Nodule",
+   "Mass",
+   "Hernia",
+   "Lung Lesion",
+   "Fracture",
+   "Lung Opacity",
+   "Enlarged Cardiomediastinum"
+  ],
+  "thresholds": [
+   0.07423,
+   0.03829,
+   0.09815,
+   0.00981,
+   0.0236,
+   0.00225,
+   0.01006,
+   0.10325,
+   0.05681,
+   0.02679,
+   0.05032,
+   0.02399,
+   0.0194,
+   0.04289,
+   0.05337,
+   0.03598,
+   0.20205,
+   0.05015
+  ],
+  "size": 224,
+  "channels": 1,
+  "range": [
+   -1024,
+   1024
+  ],
+  "activation": "sigmoid",
+  "arch": "DenseNet-121",
+  "input": "Frontal chest radiograph",
+  "source": "TorchXRayVision, Apache-2.0",
+  "weights": "chest-xray",
+  "group": "X-ray",
+  "focus": [
+   "Nodule",
+   "Mass",
+   "Lung Lesion"
+  ]
+ },
+ {
+  "id": "pneumothorax",
+  "name": "Collapsed lung",
+  "note": "Pneumothorax and lung collapse.",
+  "labels": [
+   "Atelectasis",
+   "Consolidation",
+   "Infiltration",
+   "Pneumothorax",
+   "Edema",
+   "Emphysema",
+   "Fibrosis",
+   "Effusion",
+   "Pneumonia",
+   "Pleural_Thickening",
+   "Cardiomegaly",
+   "Nodule",
+   "Mass",
+   "Hernia",
+   "Lung Lesion",
+   "Fracture",
+   "Lung Opacity",
+   "Enlarged Cardiomediastinum"
+  ],
+  "thresholds": [
+   0.07423,
+   0.03829,
+   0.09815,
+   0.00981,
+   0.0236,
+   0.00225,
+   0.01006,
+   0.10325,
+   0.05681,
+   0.02679,
+   0.05032,
+   0.02399,
+   0.0194,
+   0.04289,
+   0.05337,
+   0.03598,
+   0.20205,
+   0.05015
+  ],
+  "size": 224,
+  "channels": 1,
+  "range": [
+   -1024,
+   1024
+  ],
+  "activation": "sigmoid",
+  "arch": "DenseNet-121",
+  "input": "Frontal chest radiograph",
+  "source": "TorchXRayVision, Apache-2.0",
+  "weights": "chest-xray",
+  "group": "X-ray",
+  "focus": [
+   "Pneumothorax",
+   "Atelectasis"
+  ]
  },
  {
   "id": "brain-mri",
-  "name": "Brain MRI",
-  "note": "Classifies four brain tumour categories.",
+  "name": "Brain tumour",
+  "note": "Four tumour categories.",
   "labels": [
    "Glioma",
    "Meningioma",
@@ -78,14 +329,128 @@
   ],
   "activation": "softmax",
   "pending": true,
-  "arch": "Your ONNX model",
+  "arch": "Not installed",
   "input": "Axial MRI slice",
-  "source": "Set by your weights"
+  "source": "",
+  "group": "MRI"
+ },
+ {
+  "id": "alzheimer",
+  "name": "Dementia stage",
+  "note": "Grades atrophy on brain MRI.",
+  "labels": [
+   "Non demented",
+   "Very mild",
+   "Mild",
+   "Moderate"
+  ],
+  "size": 224,
+  "channels": 3,
+  "mean": [
+   0.485,
+   0.456,
+   0.406
+  ],
+  "std": [
+   0.229,
+   0.224,
+   0.225
+  ],
+  "activation": "softmax",
+  "pending": true,
+  "arch": "Not installed",
+  "input": "Axial brain MRI slice",
+  "source": "",
+  "group": "MRI"
+ },
+ {
+  "id": "stroke",
+  "name": "Stroke",
+  "note": "Haemorrhage or ischaemia on head CT.",
+  "labels": [
+   "Normal",
+   "Haemorrhage",
+   "Ischaemia"
+  ],
+  "size": 224,
+  "channels": 3,
+  "mean": [
+   0.485,
+   0.456,
+   0.406
+  ],
+  "std": [
+   0.229,
+   0.224,
+   0.225
+  ],
+  "activation": "softmax",
+  "pending": true,
+  "arch": "Not installed",
+  "input": "Head CT slice",
+  "source": "",
+  "group": "CT"
+ },
+ {
+  "id": "kidney",
+  "name": "Kidney",
+  "note": "Cyst, stone or tumour.",
+  "labels": [
+   "Cyst",
+   "Normal",
+   "Stone",
+   "Tumor"
+  ],
+  "size": 224,
+  "channels": 3,
+  "mean": [
+   0.485,
+   0.456,
+   0.406
+  ],
+  "std": [
+   0.229,
+   0.224,
+   0.225
+  ],
+  "activation": "softmax",
+  "pending": true,
+  "arch": "Not installed",
+  "input": "Abdominal CT slice",
+  "source": "",
+  "group": "CT"
+ },
+ {
+  "id": "fracture",
+  "name": "Bone fracture",
+  "note": "Fracture on limb radiographs.",
+  "labels": [
+   "Fractured",
+   "Not fractured"
+  ],
+  "size": 224,
+  "channels": 3,
+  "mean": [
+   0.485,
+   0.456,
+   0.406
+  ],
+  "std": [
+   0.229,
+   0.224,
+   0.225
+  ],
+  "activation": "softmax",
+  "pending": true,
+  "arch": "Not installed",
+  "input": "Limb radiograph",
+  "source": "",
+  "group": "X-ray"
  },
  {
   "id": "skin",
   "name": "Skin lesion",
-  "note": "Separates benign from malignant lesions.",
+  "note": "Benign or malignant.",
   "labels": [
    "Benign",
    "Malignant"
@@ -104,14 +469,15 @@
   ],
   "activation": "softmax",
   "pending": true,
-  "arch": "Your ONNX model",
+  "arch": "Not installed",
   "input": "Dermoscopy photo",
-  "source": "Set by your weights"
+  "source": "",
+  "group": "Photo"
  },
  {
   "id": "retina",
-  "name": "Retina",
-  "note": "Grades diabetic retinopathy.",
+  "name": "Diabetic retinopathy",
+  "note": "Five severity grades.",
   "labels": [
    "No DR",
    "Mild",
@@ -133,8 +499,37 @@
   ],
   "activation": "softmax",
   "pending": true,
-  "arch": "Your ONNX model",
+  "arch": "Not installed",
   "input": "Fundus photo",
-  "source": "Set by your weights"
+  "source": "",
+  "group": "Photo"
+ },
+ {
+  "id": "breast",
+  "name": "Breast ultrasound",
+  "note": "Normal, benign or malignant.",
+  "labels": [
+   "Benign",
+   "Malignant",
+   "Normal"
+  ],
+  "size": 224,
+  "channels": 3,
+  "mean": [
+   0.485,
+   0.456,
+   0.406
+  ],
+  "std": [
+   0.229,
+   0.224,
+   0.225
+  ],
+  "activation": "softmax",
+  "pending": true,
+  "arch": "Not installed",
+  "input": "Breast ultrasound image",
+  "source": "",
+  "group": "Ultrasound"
  }
 ]
