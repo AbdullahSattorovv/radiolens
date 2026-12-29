@@ -2,27 +2,50 @@ import * as ort from "onnxruntime-web/wasm";
 ort.env.wasm.wasmPaths="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/";
 ort.env.wasm.numThreads=1;
 const cache={};
-export const session=m=>cache[m.id]??=ort.InferenceSession.create(`./models/${m.id}.onnx`).catch(e=>{delete cache[m.id];throw e});
+const open=id=>cache[id]??=ort.InferenceSession.create(`./models/${id}.onnx`).catch(e=>{delete cache[id];throw e});
+export const session=m=>open(m.id);
 
 // Center-crop to a square and resize, as the model was trained.
-export function toCanvas(img,size){
+export function toCanvas(img,size,stretch){
   const c=document.createElement("canvas");c.width=c.height=size;
-  const s=Math.min(img.width,img.height);
-  c.getContext("2d").drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,size,size);
+  const s=Math.min(img.width,img.height),x=c.getContext("2d");
+  if(stretch)x.drawImage(img,0,0,size,size);
+  else x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,size,size);
   return c;
 }
-export async function predict(m,canvas){
+// Model input. Skin images are first cropped around the segmented lesion.
+export async function prepare(m,img){
+  const full=toCanvas(img,m.size,m.stretch);
+  if(!m.segment)return full;
+  const n=m.size,s=await open(m.id+"-seg");
+  const out=await s.run({[s.inputNames[0]]:tensor(m,full)}),z=out[s.outputNames[0]].data;
+  let x0=n,y0=n,x1=-1,y1=-1;
+  for(let i=0;i<n*n;i++)if(z[i]>0){const x=i%n,y=i/n|0;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y)}
+  if(x1<0)return full;
+  const W=img.width,H=img.height,min=Math.min(W,H);
+  const side=Math.min(Math.max(Math.max((x1-x0+1)*W,(y1-y0+1)*H)/n*1.4,.3*min),min);
+  const left=Math.min(Math.max((x0+x1+1)/2/n*W-side/2,0),W-side),top=Math.min(Math.max((y0+y1+1)/2/n*H-side/2,0),H-side);
+  const c=document.createElement("canvas");c.width=c.height=n;
+  c.getContext("2d").drawImage(img,left,top,side,side,0,0,n,n);
+  return c;
+}
+function tensor(m,canvas){
   const n=m.size,px=canvas.getContext("2d").getImageData(0,0,n,n).data,x=new Float32Array(m.channels*n*n);
   for(let i=0;i<n*n;i++){
     if(m.channels===1){
-      const g=(px[4*i]+px[4*i+1]+px[4*i+2])/765,[lo,hi]=m.range;x[i]=lo+g*(hi-lo);
+      const g=(.299*px[4*i]+.587*px[4*i+1]+.114*px[4*i+2])/255;
+      x[i]=m.range?m.range[0]+g*(m.range[1]-m.range[0]):(g-m.mean[0])/m.std[0];
     } else for(let k=0;k<3;k++) x[k*n*n+i]=(px[4*i+k]/255-m.mean[k])/m.std[k];
   }
+  return new ort.Tensor("float32",x,[1,m.channels,n,n]);
+}
+export async function predict(m,canvas){
   const s=await session(m);
   await new Promise(r=>setTimeout(r,30));   // let the page repaint between passes
-  const out=await s.run({[s.inputNames[0]]:new ort.Tensor("float32",x,[1,m.channels,n,n])});
-  const z=Array.from(out[s.outputNames[0]].data);
-  if(m.activation==="softmax"){const e=z.map(v=>Math.exp(v-Math.max(...z))),t=e.reduce((a,b)=>a+b);return e.map(v=>v/t)}
+  const out=await s.run({[s.inputNames[0]]:tensor(m,canvas)});
+  const z=Array.from((out.logits??out[s.outputNames[0]]).data);
+  if(m.activation==="none")return z;
+  if(m.activation==="softmax"){const q=z.map(v=>v/(m.temperature??1)),e=q.map(v=>Math.exp(v-Math.max(...q))),t=e.reduce((a,b)=>a+b);return e.map(v=>v/t)}
   return z.map((v,i)=>{
     const p=1/(1+Math.exp(-v)),t=m.thresholds?.[i];
     return t==null?p:p<t?p/(2*t):1-(1-p)/(2*(1-t));   // 0.5 = the model's operating point

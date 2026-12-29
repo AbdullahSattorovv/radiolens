@@ -6,3 +6,22 @@ Cohen et al., "TorchXRayVision: A library of chest X-ray datasets and models", M
 
 web/public/samples/chest.png: sample radiograph from the NIH ChestX-ray14 dataset (NIH Clinical Center),
 obtained from the TorchXRayVision test files. Wang et al., "ChestX-ray8", CVPR 2017.
+
+Additional third-party models (Kaggle), converted to ONNX with float16 weight storage where possible.
+None were trained by this project. License = the license the uploader declared on Kaggle.
+
+brain-mri.onnx   kaggle.com/models/aakcodebreaker/brain-tumor-clasification-xception (MIT)
+bone.onnx        kaggle.com/models/sauhaaaarddubey/bone_fracture_detection (CC0)
+retina.onnx      kaggle.com/models/tharundubbaka/diabetic-retinopathy-severity-classification (Apache-2.0)
+                 The uploader gives no documentation; preprocessing and class order were inferred and checked.
+breast.onnx      kaggle.com/models/lailaahmed1/breast-cancer-ultrasound-image-classification (Apache-2.0)
+skin.onnx,
+skin-seg.onnx    kaggle.com/models/karimamahmoud/dermavision-skin-lesion-analyzer (MIT).
+                 Trained on HAM10000 (Tschandl et al., 2018), which is CC BY-NC-SA 4.0: non-commercial use.
+
+Evaluation data (not redistributed): Brain Tumor MRI (masoudnickparvar, CC BY 4.0); Fracture Multi-Region X-ray
+(bmadushanirodrigo, PDDL); Diabetic Retinopathy 224x224 (sovitrath, CC0 as declared); Breast Ultrasound Images
+(Al-Dhabyani et al., 2020; CC0 as declared); HAM10000 (CC BY-NC-SA 4.0).
+
+Apache-2.0 text: https://www.apache.org/licenses/LICENSE-2.0
+MIT-licensed models are copyright their uploaders and provided under the MIT License terms reproduced in LICENSE.
