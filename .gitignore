@@ -7,3 +7,4 @@ dist/
 build/
 .venv/
 artifacts/clinical_bundle.pkl
+node_modules/

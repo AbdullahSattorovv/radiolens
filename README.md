@@ -1,10 +1,12 @@
-# MedicalAI: Calibrated Risk Modeling and Conformal Triage
+# MedSight AI: Calibrated Risk Modeling and Conformal Triage
 
-[![CI](https://github.com/AbdullahSattorovv/MedicalAI/actions/workflows/ci.yml/badge.svg)](https://github.com/AbdullahSattorovv/MedicalAI/actions/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
+[![CI](https://github.com/AbdullahSattorovv/MedSight-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/AbdullahSattorovv/MedSight-AI/actions/workflows/ci.yml) ![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)
 
 A reproducible research-engineering demonstration of clinical risk modeling with probability calibration, decision-curve analysis, subgroup auditing, Monte Carlo dropout, and split-conformal referral. The example uses the public Wisconsin Diagnostic Breast Cancer dataset bundled with scikit-learn.
 
-**[Live demo](https://abdullahsattorovv.github.io/MedicalAI/)**: browse held-out cases and see when the model refers one.
+**[Live demo](https://abdullahsattorovv.github.io/MedSight-AI/)**: chest X-ray findings with occlusion heatmaps, running entirely in the browser (React, ONNX Runtime Web). The X-ray model is a pretrained third-party network, credited in [NOTICE](NOTICE). See [web/](web/) to add models.
+
+The repository also holds a tabular clinical-risk benchmark, described below.
 
 > **Scope:** This project is for research and engineering demonstration. It is not a medical device and must not be used to make clinical decisions. The benchmark is small, retrospective, and has no external validation.
 

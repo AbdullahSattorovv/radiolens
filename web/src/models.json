@@ -1,0 +1,128 @@
+[
+ {
+  "id": "chest-xray",
+  "name": "Chest X-ray",
+  "note": "Screens a frontal film for thoracic findings.",
+  "labels": [
+   "Atelectasis",
+   "Consolidation",
+   "Infiltration",
+   "Pneumothorax",
+   "Edema",
+   "Emphysema",
+   "Fibrosis",
+   "Effusion",
+   "Pneumonia",
+   "Pleural_Thickening",
+   "Cardiomegaly",
+   "Nodule",
+   "Mass",
+   "Hernia",
+   "Lung Lesion",
+   "Fracture",
+   "Lung Opacity",
+   "Enlarged Cardiomediastinum"
+  ],
+  "thresholds": [
+   0.07423,
+   0.03829,
+   0.09815,
+   0.00981,
+   0.0236,
+   0.00225,
+   0.01006,
+   0.10325,
+   0.05681,
+   0.02679,
+   0.05032,
+   0.02399,
+   0.0194,
+   0.04289,
+   0.05337,
+   0.03598,
+   0.20205,
+   0.05015
+  ],
+  "size": 224,
+  "channels": 1,
+  "range": [
+   -1024,
+   1024
+  ],
+  "activation": "sigmoid"
+ },
+ {
+  "id": "brain-mri",
+  "name": "Brain MRI",
+  "note": "Weights not installed yet.",
+  "labels": [
+   "Glioma",
+   "Meningioma",
+   "Pituitary tumor",
+   "No tumor"
+  ],
+  "size": 224,
+  "channels": 3,
+  "mean": [
+   0.485,
+   0.456,
+   0.406
+  ],
+  "std": [
+   0.229,
+   0.224,
+   0.225
+  ],
+  "activation": "softmax",
+  "pending": true
+ },
+ {
+  "id": "skin",
+  "name": "Skin lesion",
+  "note": "Weights not installed yet.",
+  "labels": [
+   "Benign",
+   "Malignant"
+  ],
+  "size": 224,
+  "channels": 3,
+  "mean": [
+   0.485,
+   0.456,
+   0.406
+  ],
+  "std": [
+   0.229,
+   0.224,
+   0.225
+  ],
+  "activation": "softmax",
+  "pending": true
+ },
+ {
+  "id": "retina",
+  "name": "Retina",
+  "note": "Weights not installed yet.",
+  "labels": [
+   "No DR",
+   "Mild",
+   "Moderate",
+   "Severe",
+   "Proliferative"
+  ],
+  "size": 224,
+  "channels": 3,
+  "mean": [
+   0.485,
+   0.456,
+   0.406
+  ],
+  "std": [
+   0.229,
+   0.224,
+   0.225
+  ],
+  "activation": "softmax",
+  "pending": true
+ }
+]

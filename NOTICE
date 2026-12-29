@@ -1,0 +1,5 @@
+Third-party model credits
+
+web/public/models/chest-xray.onnx: DenseNet121 (densenet121-res224-all) from TorchXRayVision
+(https://github.com/mlmed/torchxrayvision, Apache-2.0), converted to ONNX. Trained by its authors, not by this project.
+Cohen et al., "TorchXRayVision: A library of chest X-ray datasets and models", MIDL 2022.
