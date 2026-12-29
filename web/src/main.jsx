@@ -7,16 +7,33 @@ import "./style.css";
 const REPO="https://github.com/AbdullahSattorovv/radiolens";
 // Mean Brier score over 30 stratified splits (see README).
 const BENCH=[["Logistic regression",.0199],["MC-dropout residual MLP",.0232],["Logistic + Platt",.0256],["Gradient boosting + Platt",.03],["Random forest + isotonic",.0317]];
-const GROUPS=[...new Set(models.map(m=>m.group))];
 const pct=v=>(v*100).toFixed(1)+"%";
+const nice=l=>l.replaceAll("_"," ");
+
+// A score near the threshold that moves across it under perturbation needs a human.
+function verdict(p,r){
+  if(r&&r[0]<.5&&r[1]>=.5)return ["Unstable","warn"];
+  return p>=.5?["Flagged","hot"]:["Below","low"];
+}
+
+function Heat({map,alpha}){
+  const ref=useRef(null);
+  useEffect(()=>{
+    const x=ref.current.getContext("2d"),img=x.createImageData(7,7);
+    map.forEach((v,i)=>img.data.set([255,Math.round(60+170*v),Math.round(120*(1-v)),Math.round(230*v)],i*4));
+    x.putImageData(img,0,0);
+  },[map]);
+  return <canvas ref={ref} className="heat" width="7" height="7" style={{opacity:alpha}} aria-label="Evidence heatmap"/>;
+}
 
 function App(){
   const [m,setM]=useState(models[0]),[loaded,setLoaded]=useState({}),[film,setFilm]=useState(null),[scores,setScores]=useState(null);
   const [range,setRange]=useState(null),[map,setMap]=useState(null),[pick,setPick]=useState(null),[status,setStatus]=useState("");
-  const [busy,setBusy]=useState(false),[alpha,setAlpha]=useState(.65),[info,setInfo]=useState({});
+  const [busy,setBusy]=useState(false),[alpha,setAlpha]=useState(.7),[info,setInfo]=useState({});
+  const [light,setLight]=useState(1),[contrast,setContrast]=useState(1);
   const view=useRef(null),ready=!m.pending||loaded[m.id];
   useEffect(()=>{if(film&&view.current){view.current.width=view.current.height=film.width;view.current.getContext("2d").drawImage(film,0,0)}},[film]);
-  const reset=()=>{setFilm(null);setScores(null);setRange(null);setMap(null);setPick(null);setStatus("");setInfo({})};
+  const reset=()=>{setFilm(null);setScores(null);setRange(null);setMap(null);setPick(null);setStatus("");setInfo({});setLight(1);setContrast(1)};
 
   async function weights(file){
     if(!file||busy)return;setBusy(true);setStatus("Checking the model file");
@@ -26,7 +43,7 @@ function App(){
   }
   async function load(file){
     if(!file||busy||!ready)return;
-    reset();setBusy(true);setStatus(m.pending?"Analyzing":"Analyzing. First run downloads 28 MB.");
+    reset();setBusy(true);setStatus(m.pending?"Analyzing":"Analyzing. The first run downloads 28 MB.");
     try{
       const c=toCanvas(await createImageBitmap(file),m.size);setFilm(c);
       const start=performance.now(),s=await predict(m,c);
@@ -52,52 +69,58 @@ function App(){
     a.download="radiolens-report.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
   }
   const rows=scores&&m.labels.map((l,i)=>({l,i,p:scores[i]})).sort((a,b)=>b.p-a.p).slice(0,8);
+  const flagged=m.thresholds&&scores?scores.filter(p=>p>=.5).length:null;
 
   return <>
-    <header><strong>radiolens</strong><span>Research use only. Not a medical device.</span><nav><a href="#benchmark">Benchmark</a><a href={REPO}>GitHub</a></nav></header>
+    <header><a className="brand" href="./"><i/>radiolens</a><nav><a href="#benchmark">Benchmark</a><a href={REPO}>GitHub</a></nav></header>
     <main>
-      <h1 className="sr">Medical image analysis in your browser</h1>
-      <div className="station">
-        <aside aria-label="Models">{GROUPS.map(g=><div key={g}><h2>{g}</h2>{models.filter(x=>x.group===g).map(x=>
-          <button key={x.id} disabled={busy} aria-pressed={x.id===m.id} onClick={()=>{setM(x);reset()}}>
-            {x.name}{(!x.pending||loaded[x.id])&&<i title="Ready"/>}</button>)}</div>)}</aside>
+      <div className="intro"><h1>Medical image AI that runs on your device</h1>
+        <p>Research demo, not for diagnosis. Your images are never uploaded.</p></div>
 
-        <section className="view" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();load(e.dataTransfer.files[0])}}>
-          <label className={"film"+(busy&&!map?" scan":"")}>
-            <input type="file" accept={ready?"image/png,image/jpeg":".onnx"} onChange={e=>{(ready?load:weights)(e.target.files[0]);e.target.value=""}}/>
-            {film?<><canvas ref={view}/>{map&&<span className="heat">{map.map((v,i)=><i key={i} style={{opacity:v*alpha}}/>)}</span>}</>
-              :<span className="hint"><b>{ready?"Drop a scan":"Add model weights"}</b>{ready?m.input:"Choose an .onnx file. It stays on your device."}</span>}
-          </label>
-          <div className="tools">
-            {map?<label>Heatmap<input type="range" min="0" max="1" step=".05" value={alpha} onChange={e=>setAlpha(+e.target.value)}/></label>
-              :m.sample&&<button disabled={busy} onClick={sample}>Try a sample X-ray</button>}
-            <span>Images never leave your device</span>
+      <div className="modes" role="group" aria-label="Model">{models.map(x=>
+        <button key={x.id} disabled={busy} aria-pressed={x.id===m.id} onClick={()=>{setM(x);reset()}}>
+          <b>{x.name}</b><span>{!x.pending?"Ready":loaded[x.id]?"Loaded":"Bring weights"}</span></button>)}</div>
+
+      <div className="station">
+        <section className="view" aria-label="Image viewer" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(ready)load(e.dataTransfer.files[0])}}>
+          <div className={"film"+(busy&&!map?" scan":"")}>
+            {film?<><canvas ref={view} style={{filter:`brightness(${light}) contrast(${contrast})`}} aria-label="Uploaded image"/>{map&&<Heat map={map} alpha={alpha}/>}</>
+              :<>{m.sample&&<img src={m.sample} alt=""/>}
+                <div className="start">
+                  <label className="btn primary"><input type="file" accept={ready?"image/png,image/jpeg":".onnx"} disabled={busy} onChange={e=>{(ready?load:weights)(e.target.files[0]);e.target.value=""}}/>{ready?"Open image":"Load .onnx weights"}</label>
+                  {m.sample&&<button className="btn" disabled={busy} onClick={sample}>Analyze sample</button>}
+                  <span>{ready?m.input:`For ${m.input.toLowerCase()} models`}</span>
+                </div></>}
           </div>
+          {film&&<div className="tools">
+            <label>Brightness<input type="range" min=".5" max="1.6" step=".05" value={light} onChange={e=>setLight(+e.target.value)}/></label>
+            <label>Contrast<input type="range" min=".5" max="2" step=".05" value={contrast} onChange={e=>setContrast(+e.target.value)}/></label>
+            {map&&<label>Heatmap<input type="range" min="0" max="1" step=".05" value={alpha} onChange={e=>setAlpha(+e.target.value)}/></label>}
+            <button disabled={busy} onClick={reset}>New image</button>
+          </div>}
         </section>
 
-        <section className="panel">
-          <h2>{m.name}</h2>
-          <p role="status">{status||(rows?"Select a finding to see where the model looked.":ready?m.note:"Weights not included.")}</p>
+        <section className="panel" aria-label="Results">
+          <h2>{flagged==null?m.name:flagged?`${flagged} finding${flagged>1?"s":""} flagged`:"No findings flagged"}</h2>
+          <p role="status">{status||(rows?"Select a finding to see where the model looked.":ready?m.note:"Weights are not included for this model.")}</p>
           {info.warn&&<p className="warn">This image has colour and may not be an X-ray. Scores are unreliable.</p>}
-          {rows?.map(r=><button className="row" key={r.i} aria-pressed={pick===r.i} disabled={busy} onClick={()=>show(r.i)}>
-            <span>{r.l.replaceAll("_"," ")}</span><b>{r.p.toFixed(2)}</b>
-            <span className="track"><em className={r.p>=.5?"high":""} style={{width:pct(r.p)}}/>
-              {range&&<u style={{left:pct(range[r.i][0]),width:pct(range[r.i][1]-range[r.i][0])}}/>}</span></button>)}
-          {!rows&&<ul>{m.labels.map(l=><li key={l}>{l.replaceAll("_"," ")}</li>)}</ul>}
-          {rows&&<><p className="fine">Scores are not disease probabilities. The white line shows the range under small zoom and exposure changes.{m.thresholds&&" Above 0.50 is past the flagging threshold."}</p>
-            <button className="save" disabled={busy} onClick={report}>Download report</button></>}
-          <dl><dt>Model</dt><dd>{m.arch}</dd><dt>Input</dt><dd>{m.size} px</dd>
-            {info.ms!=null&&<><dt>Inference</dt><dd>{info.ms} ms</dd></>}</dl>
+          {rows?.map(r=>{const v=m.thresholds&&verdict(r.p,range?.[r.i]);return <button className={"row "+(v?v[1]:"")} key={r.i} aria-pressed={pick===r.i} disabled={busy} onClick={()=>show(r.i)}>
+            <span>{nice(r.l)}</span>{v&&<small>{v[0]}</small>}<b>{r.p.toFixed(2)}</b>
+            <span className="track"><em style={{width:pct(r.p)}}/>{range&&<u style={{left:pct(range[r.i][0]),width:pct(range[r.i][1]-range[r.i][0])}}/>}</span></button>})}
+          {!rows&&<ul>{m.labels.map(l=><li key={l}>{nice(l)}</li>)}</ul>}
+          {rows&&<><p className="fine">Scores are not disease probabilities.{m.thresholds&&" 0.50 is the flagging threshold."}</p>
+            <button className="btn" disabled={busy} onClick={report}>Download report</button></>}
+          <p className="meta">{m.arch}, {m.size} px{info.ms!=null&&`, ${info.ms} ms`}</p>
         </section>
       </div>
 
       <section id="benchmark">
-        <div><h2>Simpler won</h2><p>Wisconsin breast cancer data, 30 splits. Logistic regression was selected 26 times.</p></div>
-        <table><caption>Brier score, lower is better</caption><tbody>{BENCH.map(([n,v])=>
+        <div><h2>The simpler model won</h2><p>Brier score on Wisconsin breast cancer data, mean of 30 splits. Lower is better.</p></div>
+        <table><tbody>{BENCH.map(([n,v])=>
           <tr key={n}><th scope="row">{n}</th><td><span style={{width:v/.0317*100+"%"}}/></td><td>{v.toFixed(4)}</td></tr>)}</tbody></table>
       </section>
     </main>
-    <footer>Do not use for clinical decisions. <a href={REPO+"/blob/main/NOTICE"}>Model and data credits</a></footer>
+    <footer>Not a medical device. <a href={REPO+"/blob/main/NOTICE"}>Model and data credits</a></footer>
   </>;
 }
 createRoot(document.getElementById("root")).render(<App/>);
