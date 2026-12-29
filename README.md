@@ -8,14 +8,12 @@ A reproducible research-engineering demonstration of clinical risk modeling with
 
 ## Web app
 
-- Chest X-ray screening (18 findings) that runs fully in the browser with ONNX Runtime Web
-- Occlusion heatmaps showing which regions drive a score
-- Stability check: each score is recomputed under small zoom and exposure changes
-- Slots for MRI, CT, ultrasound, fracture, skin and retina weights, with a sample X-ray to try
-- Local ONNX loading for the other classifiers (only chest X-ray weights are bundled)
-- Input check for colour images, model card and JSON report export
+- Chest X-ray screening for 18 findings, running fully in the browser with ONNX Runtime Web
+- Occlusion heatmaps, and a stability check that marks scores that cross the threshold under small perturbations
+- Image viewer with brightness and contrast controls, and a JSON report export
+- Local ONNX loading for brain MRI, skin, retina, fracture, kidney CT and breast ultrasound classifiers (weights not included)
 
-Built with React and Vite. The chest model is a pretrained third-party network, credited in [NOTICE](NOTICE). See [web/](web/) to add models.
+The chest model is a pretrained third-party network, credited in [NOTICE](NOTICE). See [web/](web/) to add models.
 
 The repository also holds a tabular clinical-risk benchmark, described below.
 
