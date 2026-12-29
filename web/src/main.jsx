@@ -72,15 +72,17 @@ function App(){
   const flagged=m.thresholds&&scores?scores.filter(p=>p>=.5).length:null;
 
   return <>
-    <header><a className="brand" href="./"><i/>radiolens</a><nav><a href="#benchmark">Benchmark</a><a href={REPO}>GitHub</a></nav></header>
+    <header><a className="brand" href="./"><i/>radiolens</a><nav><a href="#card">Model card</a><a href="#benchmark">Benchmark</a><a href={REPO}>GitHub</a></nav></header>
     <main>
-      <div className="intro"><h1>Medical image AI that runs on your device</h1>
-        <p>Research demo, not for diagnosis. Your images are never uploaded.</p></div>
+      <h1>Medical imaging AI, running entirely in your browser</h1>
+      <p className="lede">Pick a model, open an image, and see what drove the score. Nothing is uploaded.</p>
 
-      <div className="modes" role="group" aria-label="Model">{models.map(x=>
-        <button key={x.id} disabled={busy} aria-pressed={x.id===m.id} onClick={()=>{setM(x);reset()}}>
-          <b>{x.name}</b><span>{!x.pending?"Ready":loaded[x.id]?"Loaded":"Bring weights"}</span></button>)}</div>
-
+      <div className="workspace">
+      <aside aria-label="Model library">{[...new Set(models.map(x=>x.group))].map(g=>
+        <div key={g} role="group" aria-label={g}><h3>{g}</h3>{models.filter(x=>x.group===g).map(x=>
+          <button key={x.id} disabled={busy} aria-pressed={x.id===m.id} onClick={()=>{setM(x);reset()}}>
+            <b>{x.name}</b><span>{x.pending&&!loaded[x.id]?"Needs weights":x.arch.split(",")[0]}</span></button>)}</div>)}
+      </aside>
       <div className="station">
         <section className="view" aria-label="Image viewer" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();if(ready)load(e.dataTransfer.files[0])}}>
           <div className={"film"+(busy&&!map?" scan":"")}>
@@ -110,10 +112,20 @@ function App(){
           {!rows&&<ul>{m.labels.map(l=><li key={l}>{nice(l)}</li>)}</ul>}
           {rows&&<><p className="fine">Scores are not disease probabilities.{m.thresholds&&" 0.50 is the flagging threshold."}</p>
             <button className="btn" disabled={busy} onClick={report}>Download report</button></>}
-          {m.tested&&<p className="fine">{m.tested}</p>}
-          <p className="meta">{m.arch}, {m.size} px{info.ms!=null&&`, ${info.ms} ms`}</p>
+          {info.ms!=null&&<p className="fine">Inference took {info.ms} ms on this device.</p>}
         </section>
       </div>
+
+      </div>
+
+      <ol className="pipeline" aria-label="Inference pipeline">{["Preprocess","Inference","Stability check","Explanation"].map((n,i)=>{
+        const done=[!!film,!!scores,!!range,!!map][i];
+        return <li key={n} className={done?"done":busy&&[!film,film&&!scores,scores&&!range,pick!=null&&!map][i]?"now":""}>{n}</li>})}</ol>
+
+      <section id="card"><h2>{m.name} model card</h2>
+        <dl>{[["Architecture",m.arch],["Input",`${m.input}, ${m.size} px`],["Outputs",`${m.labels.length} classes`],["Evaluation",m.tested??"Not evaluated in this project"],["Source",m.source==="See NOTICE"?"Third-party, listed in NOTICE":m.source]].map(([k,v])=>
+          <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      </section>
 
       <section id="benchmark">
         <div><h2>The simpler model won</h2><p>Brier score on Wisconsin breast cancer data, mean of 30 splits. Lower is better.</p></div>
